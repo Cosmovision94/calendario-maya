@@ -67,7 +67,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
  function zodiac(m,d){const v=m*100+d;if(v>=1222||v<=119)return 'Capricornio';if(v<=218)return 'Acuario';if(v<=320)return 'Piscis';if(v<=419)return 'Aries';if(v<=520)return 'Tauro';if(v<=620)return 'Géminis';if(v<=722)return 'Cáncer';if(v<=822)return 'Leo';if(v<=922)return 'Virgo';if(v<=1022)return 'Libra';if(v<=1121)return 'Escorpio';return 'Sagitario'}
  function render(){
   const s=input.value;if(!valid(s)){$('fechaTexto').textContent='Selecciona una fecha válida.';return}
-  const dt=dateUTC(s),delta=syncKinDelta(dt),[y,m,d]=s.split('-').map(Number);
+  const dt=dateUTC(s),delta=Math.round((dt-anchor)/dayMS),[y,m,d]=s.split('-').map(Number);
   $('fechaTexto').textContent='Fecha seleccionada: '+fmt(dt);$('gregResultado').textContent=fmt(dt);
   $('zodiaco').textContent='Signo zodiacal occidental: '+zodiac(m,d);
   const t=tzolkin(delta);$('tzResultado').textContent=t.n+' '+t.name;
