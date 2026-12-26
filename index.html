@@ -73,7 +73,9 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
   const t=tzolkin(delta);$('tzResultado').textContent=t.n+' '+t.name;
   $('tzEstado').textContent='Nawal: '+t.name+' · '+t.meaning+'. Ciclo de 13 números y 20 nawales.';
   const c=synchronario(dt);
-  if(c.outside){$('lunasResultado').textContent='Día Fuera del Tiempo';$('lunasEstado').textContent='NS1.'+c.annulus+' · 25 de julio · día especial fuera de las 13 lunas.'}
+  if(c.leap){$('lunasResultado').textContent='0.0 Hunab Ku';$('lunasEstado').textContent='Día intercalar gregoriano: no pertenece a una Luna ni recibe Kin. La secuencia sincronaria continúa el 1 de marzo.'}
+  else if(c.invalid){$('lunasResultado').textContent='Fecha fuera de rango';$('lunasEstado').textContent='No se pudo resolver esta fecha dentro del año sincronario.'}
+  else if(c.outside){$('lunasResultado').textContent='Día Fuera del Tiempo';$('lunasEstado').textContent='NS1.'+c.annulus+' · 25 de julio · día especial fuera de las 13 lunas.'}
   else{$('lunasResultado').textContent='NS1.'+c.annulus+'.'+c.luna+'.'+c.dia;
    $('lunasEstado').textContent='Anillo: '+c.ring+' · Luna '+c.luna+' '+moons[c.luna-1]+' · Día '+c.dia+' · Heptada '+c.heptada+' · Plasma '+c.plasma+'. Kin '+c.signature.k+': '+c.signature.seal+' '+c.signature.tone+' '+c.signature.color+'.'}
   history.replaceState(null,'','?fecha='+s);
