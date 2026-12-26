@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Calendarios · Tiempo y Sincronía</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101827; --panel:#192538; --panel2:#202f45;
+  --text:#f3f0e8; --muted:#aab6c6; --gold:#e8c779;
+  --line:#34445a; --green:#9bc9ad;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(ellipse at top,#263650 0%,var(--bg) 55%);
+  color:var(--text);font-family:system-ui,-apple-system,sans-serif;
+  min-height:100vh;padding:24px 15px 40px;
+}
+main{max-width:720px;margin:auto}
+header{text-align:center;padding:20px 8px 24px}
+.kicker{color:var(--gold);font-size:11px;letter-spacing:3px;text-transform:uppercase}
+h1{font-size:clamp(27px,7vw,39px);margin:10px 0 7px;letter-spacing:-1px}
+.subtitle{color:var(--muted);font-size:14px}
+.datebox,.calendar{
+  background:linear-gradient(145deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:19px;padding:19px;margin-bottom:14px;
+  box-shadow:0 12px 30px #0002;
+}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}
+input[type=date]{
+  width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);
+  background:#111c2b;color:var(--text);font:inherit;font-size:17px;
+}
+.actions{display:flex;gap:9px;margin-top:12px}
+button{
+  flex:1;border:0;border-radius:12px;padding:13px 10px;
+  font:600 14px system-ui;cursor:pointer;
+}
+.primary{background:var(--gold);color:#202638}
+.secondary{background:#34445a;color:var(--text)}
+.section-title{font-size:11px;letter-spacing:2px;color:var(--gold);margin-bottom:13px}
+.calendar h2{font-size:22px;margin:0 0 5px}
+.calendar .desc{color:var(--muted);font-size:13px;line-height:1.5}
+.result{
+  margin-top:15px;padding:14px;border-radius:12px;background:#111c2b;
+  border:1px solid var(--line);
+}
+.result strong{display:block;font-size:17px;margin-bottom:5px}
+.status{font-size:12px;color:var(--gold);line-height:1.5}
+.small{font-size:12px;color:var(--muted);line-height:1.6}
+.reference{border-color:#8b7547}
+.reference .result{background:#282b32}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 8px}
+a{color:var(--gold)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">Explorador de ciclos</div>
+  <h1>Tiempo y Sincronía</h1>
+  <div class="subtitle">Calendarios independientes · Una misma fecha</div>
+</header>
+
+<section class="datebox">
+  <label for="fecha">CONSULTAR FECHA GREGORIANA</label>
+  <input id="fecha" type="date">
+  <div class="actions">
+    <button class="primary" id="consultar">Consultar fecha</button>
+    <button class="secondary" id="hoy">Hoy</button>
+  </div>
+  <div class="actions">
+    <button class="secondary" id="compartir">Compartir esta fecha</button>
+  </div>
+  <p class="small" id="fechaTexto" aria-live="polite"></p>
+</section>
+
+<section class="calendar">
+  <div class="section-title">01 · TZOLK'IN / CHOLQ'IJ</div>
+  <h2>Tiempo Maya</h2>
+  <p class="desc">Ciclo sagrado de 260 días: combinación independiente de 13 energías y 20 nawales.</p>
+  <div class="result">
+    <strong id="tzResultado">Motor de cálculo pendiente</strong>
+    <div class="status" id="tzEstado">No se mostrarán resultados hasta integrar y validar la correlación de Tiempo Maya.</div>
+  </div>
+  <p class="small">Referencia de calibración: 26/12/2026 · Tijax.</p>
+  <p class="small">Fuente: <a href="https://www.tiempomaya.com/calculadora.php" target="_blank" rel="noopener">Calculadora Tiempo Maya</a></p>
+</section>
+
+<section class="calendar">
+  <div class="section-title">02 · SINCRONARIO DE 13 LUNAS</div>
+  <h2>Meditación del Orden</h2>
+  <p class="desc">Ciclo de 13 lunas de 28 días y un Día Fuera del Tiempo. Motor independiente del Cholq'ij.</p>
+  <div class="result">
+    <strong id="lunasResultado">Motor de cálculo pendiente</strong>
+    <div class="status" id="lunasEstado">Falta integrar y comprobar las reglas de la calculadora original.</div>
+  </div>
+  <p class="small">Referencia de calibración: NS1.39.6.14 · Luna Galáctica Roja · Luna 6 · Silio 14 · Kin 122 Viento Entonado Blanco.</p>
+  <p class="small">Fuente: <a href="https://www.13lunas.net/0apps/es/sincronizaciongalactica/fecha.html" target="_blank" rel="noopener">Calculadora de 13 Lunas</a></p>
+</section>
+
+<section class="calendar">
+  <div class="section-title">03 · REFERENCIA CIVIL</div>
+  <h2>Calendario gregoriano</h2>
+  <div class="result">
+    <strong id="gregResultado">—</strong>
+    <div class="status" id="zodiaco">Signo zodiacal: —</div>
+  </div>
+</section>
+
+<section class="calendar reference">
+  <div class="section-title">CONTROL DE CALIBRACIÓN</div>
+  <h2>Fecha de referencia</h2>
+  <p class="desc">Esta ficha sirve para comprobar los motores. No se utiliza como resultado automático para otras fechas.</p>
+  <div class="result">
+    <strong>26 de diciembre de 2026</strong>
+    <div class="small">Tzolkin: Tijax</div>
+    <div class="small">Trece Lunas: NS1.39.6.14</div>
+    <div class="small">Anillo: Luna Galáctica Roja</div>
+    <div class="small">Luna 6 · Silio 14</div>
+    <div class="small">Kin 122 · Viento Entonado Blanco · Tono 5</div>
+  </div>
+</section>
+
+<footer>
+  Aplicación local · Los motores se integrarán sin depender de servidores externos.
+</footer>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const fecha = $('fecha');
+  const zona = 'America/Mexico_City';
+
+  function fechaLocal() {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: zona, year:'numeric', month:'2-digit', day:'2-digit'
+    }).formatToParts(new Date());
+    const p = Object.fromEntries(partes.map(x => [x.type,x.value]));
+    return `${p.year}-${p.month}-${p.day}`;
+  }
+
+  function fechaValida(valor) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
+    const [y,m,d] = valor.split('-').map(Number);
+    const prueba = new Date(Date.UTC(y,m-1,d));
+    return prueba.getUTCFullYear()===y &&
+      prueba.getUTCMonth()===m-1 && prueba.getUTCDate()===d;
+  }
+
+  function mostrar() {
+    const valor = fecha.value;
+    if (!fechaValida(valor)) {
+      $('fechaTexto').textContent = 'Selecciona una fecha válida.';
+      return;
+    }
+    const [y,m,d] = valor.split('-').map(Number);
+    const fechaUTC = new Date(Date.UTC(y,m-1,d));
+    $('fechaTexto').textContent =
+      'Fecha seleccionada: ' + new Intl.DateTimeFormat('es-MX',{
+        timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'
+      }).format(fechaUTC);
+
+    $('gregResultado').textContent =
+      new Intl.DateTimeFormat('es-MX',{
+        timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'
+      }).format(fechaUTC);
+
+    const signos = [
+      ['Capricornio',1,1,19],['Acuario',1,20,2,18],
+      ['Piscis',2,19,3,20],['Aries',3,21,4,19],
+      ['Tauro',4,20,5,20],['Géminis',5,21,6,20],
+      ['Cáncer',6,21,7,22],['Leo',7,23,8,22],
+      ['Virgo',8,23,9,22],['Libra',9,23,10,22],
+      ['Escorpio',10,23,11,21],['Sagitario',11,22,12,21]
+    ];
+    let signo = 'Capricornio';
+    for (const s of signos) {
+      const [,mesInicio,diaInicio,mesFin,diaFin] = s;
+      if ((m===mesInicio && d>=diaInicio) || (m===mesFin && d<=diaFin)) {
+        signo=s[0]; break;
+      }
+    }
+    $('zodiaco').textContent = 'Signo zodiacal occidental: ' + signo;
+
+    // No se inventan cálculos: cada motor se habilitará al validar
+    // su correlación y su secuencia contra su fuente de referencia.
+    $('tzResultado').textContent = 'Pendiente de motor validado';
+    $('tzEstado').textContent = 'Fecha lista para cálculo. Falta integrar la correlación comprobada de Tiempo Maya.';
+    $('lunasResultado').textContent = 'Pendiente de motor validado';
+    $('lunasEstado').textContent = 'Fecha lista para cálculo. Falta integrar la secuencia comprobada de Meditación del Orden.';
+    history.replaceState(null,'', '?fecha='+valor);
+  }
+
+  $('consultar').addEventListener('click',mostrar);
+  $('hoy').addEventListener('click',() => {
+    fecha.value=fechaLocal(); mostrar();
+  });
+  $('compartir').addEventListener('click',async () => {
+    if (!fechaValida(fecha.value)) return;
+    const url=location.origin+location.pathname+'?fecha='+fecha.value;
+    try {
+      if (navigator.share) await navigator.share({title:'Tiempo y Sincronía',url});
+      else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(url);
+        $('fechaTexto').textContent='Enlace copiado: '+url;
+      } else {
+        prompt('Copia este enlace:',url);
+      }
+    } catch(e) {
+      if (e.name!=='AbortError') prompt('Copia este enlace:',url);
+    }
+  });
+
+  const params=new URLSearchParams(location.search);
+  const inicial=params.get('fecha');
+  fecha.value=fechaValida(inicial||'') ? inicial : fechaLocal();
+  mostrar();
+})();
+</script>
+</body>
+</html>
