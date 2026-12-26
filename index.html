@@ -41,21 +41,33 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
  function fmt(dt){return new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(dt))}
  function tzolkin(delta){const n=((13-1+delta)%13+13)%13+1, i=((7+delta)%20+20)%20;return {n,name:nawales[i],meaning:nawalMeaning[i]}}
  function kin(delta){const k=((122-1+delta)%260+260)%260+1, si=(k-1)%20, ti=(k-1)%13;return {k,seal:seals[si],tone:tones[ti],color:colors[si]}}
+ function isLeapYear(y){return y%4===0&&(y%100!==0||y%400===0)}
+ function leapDaysBetween(a,b){
+   if(a===b)return 0;
+   const lo=Math.min(a,b), hi=Math.max(a,b);let count=0;
+   for(let y=new Date(lo).getUTCFullYear();y<=new Date(hi).getUTCFullYear();y++){
+     if(isLeapYear(y)){const leap=Date.UTC(y,1,29);if(leap>lo&&leap<=hi)count++}
+   }
+   return (b>a?1:-1)*count;
+ }
+ function syncKinDelta(dt){return Math.round((dt-anchor)/dayMS)-leapDaysBetween(anchor,dt)}
  function synchronario(dt){
-   const ymd=new Date(dt), y=ymd.getUTCFullYear();
+   const ymd=new Date(dt), y=ymd.getUTCFullYear(), m=ymd.getUTCMonth(), d=ymd.getUTCDate();
    let start=Date.UTC(y,6,26); if(dt<start) start=Date.UTC(y-1,6,26);
    const annulus=new Date(start).getUTCFullYear()-1987;
-   const offset=Math.round((dt-start)/dayMS);
+   if(m===1&&d===29)return {leap:true,annulus};
+   const offset=Math.round((dt-start)/dayMS)-leapDaysBetween(start,dt);
    if(offset===364)return {outside:true,annulus};
+   if(offset<0||offset>363)return {invalid:true,annulus};
    const luna=Math.floor(offset/28)+1, dia=offset%28+1;
-   const absoluteDelta=Math.round((dt-anchor)/dayMS), sig=kin(absoluteDelta);
-   const yearKin=kin(Math.round((start-anchor)/dayMS));
+   const sig=kin(syncKinDelta(dt));
+   const yearKin=kin(syncKinDelta(start));
    return {outside:false,annulus,luna,dia,plasma:plasmas[(dia-1)%7],heptada:Math.floor((dia-1)/7)+1,signature:sig,ring:yearKin.seal+' '+yearKin.tone+' '+yearKin.color};
  }
  function zodiac(m,d){const v=m*100+d;if(v>=1222||v<=119)return 'Capricornio';if(v<=218)return 'Acuario';if(v<=320)return 'Piscis';if(v<=419)return 'Aries';if(v<=520)return 'Tauro';if(v<=620)return 'Géminis';if(v<=722)return 'Cáncer';if(v<=822)return 'Leo';if(v<=922)return 'Virgo';if(v<=1022)return 'Libra';if(v<=1121)return 'Escorpio';return 'Sagitario'}
  function render(){
   const s=input.value;if(!valid(s)){$('fechaTexto').textContent='Selecciona una fecha válida.';return}
-  const dt=dateUTC(s),delta=Math.round((dt-anchor)/dayMS),[y,m,d]=s.split('-').map(Number);
+  const dt=dateUTC(s),delta=syncKinDelta(dt),[y,m,d]=s.split('-').map(Number);
   $('fechaTexto').textContent='Fecha seleccionada: '+fmt(dt);$('gregResultado').textContent=fmt(dt);
   $('zodiaco').textContent='Signo zodiacal occidental: '+zodiac(m,d);
   const t=tzolkin(delta);$('tzResultado').textContent=t.n+' '+t.name;
