@@ -32,7 +32,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
  const seals=['Dragón','Viento','Noche','Semilla','Serpiente','Enlazador de Mundos','Mano','Estrella','Luna','Perro','Mono','Humano','Caminante del Cielo','Mago','Águila','Guerrero','Tierra','Espejo','Tormenta','Sol'];
  const tones=['Magnético','Lunar','Eléctrico','Autoexistente','Entonado','Rítmico','Resonante','Galáctico','Solar','Planetario','Espectral','Cristal','Cósmico'];
  const moons=['Magnética','Lunar','Eléctrica','Autoexistente','Entonada','Rítmica','Resonante','Galáctica','Solar','Planetaria','Espectral','Cristal','Cósmica'];
- const colors=['Rojo','Blanco','Azul','Amarillo'];
+ const colors=['Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo'];
  const plasmas=['Dali','Seli','Gama','Kali','Alfa','Limi','Silio'];
  const anchor=Date.UTC(2026,11,26), dayMS=86400000;
  const dateUTC=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
@@ -40,7 +40,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
  function localToday(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
  function fmt(dt){return new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(dt))}
  function tzolkin(delta){const n=((13-1+delta)%13+13)%13+1, i=((7+delta)%20+20)%20;return {n,name:nawales[i],meaning:nawalMeaning[i]}}
- function kin(delta){const k=((122-1+delta)%260+260)%260+1, si=(k-1)%20, ti=(k-1)%13;return {k,seal:seals[si],tone:tones[ti],color:colors[Math.floor(si/5)]}}
+ function kin(delta){const k=((122-1+delta)%260+260)%260+1, si=(k-1)%20, ti=(k-1)%13;return {k,seal:seals[si],tone:tones[ti],color:colors[si]}}
  function synchronario(dt){
    const ymd=new Date(dt), y=ymd.getUTCFullYear();
    let start=Date.UTC(y,6,26); if(dt<start) start=Date.UTC(y-1,6,26);
