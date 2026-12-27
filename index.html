@@ -57,6 +57,7 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
    const value=positiveMod(k-1,260)+1, si=(value-1)%20, ti=(value-1)%13;
    return {k:value,seal:seals[si],tone:tones[ti],color:colors[si]};
  }
+ function solar365Elapsed(dt){return Math.round((dt-SIRIUS_EPOCH)/dayMS)-leapDaysBetween(SIRIUS_EPOCH,dt)}
  function isLeapYear(y){return y%4===0&&(y%100!==0||y%400===0)}
  function leapDaysBetween(a,b){
    if(a===b)return 0;
@@ -69,8 +70,8 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
  // En la cuenta solar de 365 días, el 29/02 es 0.0 Hunab Ku:
  // no pertenece a Luna/heptada ni consume un Kin del ciclo.
  function kinForDate(dt){
-   // El Kin galáctico avanza diariamente de forma continua, también en años bisiestos.
-   return kinFromNumber(SIRIUS_EPOCH_KIN+Math.round((dt-SIRIUS_EPOCH)/dayMS));
+   // El 29/02 es 0.0 Hunab Ku: no consume un Kin dentro del ciclo solar de 365 días.
+   return kinFromNumber(SIRIUS_EPOCH_KIN+solar365Elapsed(dt));
  }
  function synchronario(dt){
    const ymd=new Date(dt), y=ymd.getUTCFullYear(), m=ymd.getUTCMonth(), d=ymd.getUTCDate();
