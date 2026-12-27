@@ -22,25 +22,41 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
 <section class="calendar"><div class="section-title">01 · TZOLK'IN / CHOLQ'IJ</div><h2>Tiempo Maya</h2><p class="desc">Cuenta Cholq'ij de 13 números y 20 nawales, calculada de forma independiente.</p><div class="result"><strong id="tzResultado">—</strong><div class="status" id="tzEstado"></div></div><p class="small">Fuente de contraste: <a href="https://www.tiempomaya.com/calculadora.php" target="_blank" rel="noopener">Calculadora Tiempo Maya</a>.</p></section>
 <section class="calendar"><div class="section-title">02 · SINCRONARIO DE 13 LUNAS</div><h2>Meditación del Orden</h2><p class="desc">13 lunas de 28 días, cuatro heptadas por luna y Día Fuera del Tiempo.</p><div class="result"><strong id="lunasResultado">—</strong><div class="status" id="lunasEstado"></div></div><p class="small">Plasma radial/heptada: Dali, Seli, Gama, Kali, Alfa, Limi y Silio.</p><p class="small">Fuente: <a href="https://www.13lunas.net/0apps/es/sincronizaciongalactica/fecha.html" target="_blank" rel="noopener">13lunas.net · Meditación diaria</a>.</p></section>
 <section class="calendar"><div class="section-title">03 · REFERENCIA CIVIL</div><h2>Calendario gregoriano</h2><div class="result"><strong id="gregResultado">—</strong><div class="status" id="zodiaco">Signo zodiacal occidental: —</div></div></section>
-<footer>Cálculo local en este dispositivo · Sin consultas a servidores externos.</footer>
+<footer>Motores locales independientes · Correlaciones documentadas de Cholq’ij y Sincronario.</footer>
 </main>
 <script>
 (() => {
  const $=id=>document.getElementById(id), input=$('fecha'), zone='America/Mexico_City';
- const nawales=['B’atz’','E','Aj','I’x','Tz’ikin','Ajmaq','No’j','Tijax','Kawoq','Ajpu','Imox','Iq’','Aq’ab’al','K’at','Kan','Kame','Kej','Q’anil','Toj','Tz’i’'];
- const nawalMeaning=['hilo, tiempo y arte','camino y destino','caña y autoridad','jaguar y energía vital','ave y visión','perdón y transformación','sabiduría y pensamiento','pedernal y claridad','trueno y comunidad','cerbatanero y realización','agua y origen','viento y aliento','amanecer y renovación','red y cautiverio','serpiente y movimiento','muerte y transformación','venado y naturaleza','semilla y cosecha','ofrenda y equilibrio','perro y justicia'];
+ // Secuencia Cholq'ij según la correlación GMT 584283 (4 Ajaw).
+ const nawales=['Imox','Iq’','Aq’ab’al','K’at','Kan','Kame','Kej','Q’anil','Toj','Tz’i’','B’atz’','E','Aj','I’x','Tz’ikin','Ajmaq','No’j','Tijax','Kawoq','Ajpu'];
+ const nawalMeaning=['agua y origen','viento y aliento','amanecer y renovación','red y cautiverio','serpiente y movimiento','muerte y transformación','venado y naturaleza','semilla y cosecha','ofrenda y equilibrio','perro y justicia','hilo, tiempo y arte','camino y destino','caña y autoridad','jaguar y energía vital','ave y visión','perdón y transformación','sabiduría y pensamiento','pedernal y claridad','trueno y comunidad','cerbatería y realización'];
  const seals=['Dragón','Viento','Noche','Semilla','Serpiente','Enlazador de Mundos','Mano','Estrella','Luna','Perro','Mono','Humano','Caminante del Cielo','Mago','Águila','Guerrero','Tierra','Espejo','Tormenta','Sol'];
  const tones=['Magnético','Lunar','Eléctrico','Autoexistente','Entonado','Rítmico','Resonante','Galáctico','Solar','Planetario','Espectral','Cristal','Cósmico'];
  const moons=['Magnética','Lunar','Eléctrica','Autoexistente','Entonada','Rítmica','Resonante','Galáctica','Solar','Planetaria','Espectral','Cristal','Cósmica'];
  const colors=['Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo','Rojo','Blanco','Azul','Amarillo'];
  const plasmas=['Dali','Seli','Gama','Kali','Alfa','Limi','Silio'];
- const anchor=Date.UTC(2026,11,26), dayMS=86400000;
+ const dayMS=86400000;
+ // Correlación histórica del Cholq'ij: JDN 584283 = 4 Ajaw.
+ const GMT_CORRELATION=584283;
+ // Inicio documentado del Nuevo Ciclo de Sirio: 26/07/1987, Kin 34.
+ const SIRIUS_EPOCH=Date.UTC(1987,6,26);
+ const SIRIUS_EPOCH_KIN=34;
  const dateUTC=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
  const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&(()=>{const [y,m,d]=s.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===m-1&&x.getUTCDate()===d})();
  function localToday(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}
  function fmt(dt){return new Intl.DateTimeFormat('es-MX',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(dt))}
- function tzolkin(delta){const n=((13-1+delta)%13+13)%13+1, i=((7+delta)%20+20)%20;return {n,name:nawales[i],meaning:nawalMeaning[i]}}
- function kin(delta){const k=((122-1+delta)%260+260)%260+1, si=(k-1)%20, ti=(k-1)%13;return {k,seal:seals[si],tone:tones[ti],color:colors[si]}}
+ function positiveMod(n,m){return ((n%m)+m)%m}
+ function julianDayNumber(dt){return Math.floor(dt/dayMS)+2440588}
+ function tzolkin(dt){
+   const elapsed=julianDayNumber(dt)-GMT_CORRELATION;
+   const n=positiveMod(elapsed+3,13)+1;
+   const i=positiveMod(elapsed+19,20);
+   return {n,name:nawales[i],meaning:nawalMeaning[i]};
+ }
+ function kinFromNumber(k){
+   const value=positiveMod(k-1,260)+1, si=(value-1)%20, ti=(value-1)%13;
+   return {k:value,seal:seals[si],tone:tones[ti],color:colors[si]};
+ }
  function isLeapYear(y){return y%4===0&&(y%100!==0||y%400===0)}
  function leapDaysBetween(a,b){
    if(a===b)return 0;
@@ -50,33 +66,36 @@ label{display:block;color:var(--muted);font-size:12px;margin-bottom:9px}input[ty
    }
    return (b>a?1:-1)*count;
  }
- function syncKinDelta(dt){return Math.round((dt-anchor)/dayMS)-leapDaysBetween(anchor,dt)}
+ // En la cuenta solar de 365 días, el 29/02 es 0.0 Hunab Ku:
+ // no pertenece a Luna/heptada ni consume un Kin del ciclo.
+ function solar365Elapsed(dt){return Math.round((dt-SIRIUS_EPOCH)/dayMS)-leapDaysBetween(SIRIUS_EPOCH,dt)}
+ function kinForDate(dt){return kinFromNumber(SIRIUS_EPOCH_KIN+solar365Elapsed(dt))}
  function synchronario(dt){
    const ymd=new Date(dt), y=ymd.getUTCFullYear(), m=ymd.getUTCMonth(), d=ymd.getUTCDate();
    let start=Date.UTC(y,6,26); if(dt<start) start=Date.UTC(y-1,6,26);
-   const annulus=new Date(start).getUTCFullYear()-1987;
-   if(m===1&&d===29)return {leap:true,annulus};
+   const yearsSinceStart=new Date(start).getUTCFullYear()-1987;
+   const cycle=Math.floor(yearsSinceStart/52)+1, annulus=positiveMod(yearsSinceStart,52);
+   if(m===1&&d===29)return {leap:true,cycle,annulus};
    const offset=Math.round((dt-start)/dayMS)-leapDaysBetween(start,dt);
-   if(offset===364)return {outside:true,annulus};
-   if(offset<0||offset>363)return {invalid:true,annulus};
+   if(offset===364)return {outside:true,cycle,annulus,kin:kinForDate(dt)};
+   if(offset<0||offset>363)return {invalid:true,cycle,annulus};
    const luna=Math.floor(offset/28)+1, dia=offset%28+1;
-   const sig=kin(syncKinDelta(dt));
-   const yearKin=kin(syncKinDelta(start));
-   return {outside:false,annulus,luna,dia,plasma:plasmas[(dia-1)%7],heptada:Math.floor((dia-1)/7)+1,signature:sig,ring:yearKin.seal+' '+yearKin.tone+' '+yearKin.color};
+   const sig=kinForDate(dt), yearKin=kinForDate(start);
+   return {outside:false,cycle,annulus,luna,dia,plasma:plasmas[(dia-1)%7],heptada:Math.floor((dia-1)/7)+1,signature:sig,ring:yearKin.seal+' '+yearKin.tone+' '+yearKin.color};
  }
  function zodiac(m,d){const v=m*100+d;if(v>=1222||v<=119)return 'Capricornio';if(v<=218)return 'Acuario';if(v<=320)return 'Piscis';if(v<=419)return 'Aries';if(v<=520)return 'Tauro';if(v<=620)return 'Géminis';if(v<=722)return 'Cáncer';if(v<=822)return 'Leo';if(v<=922)return 'Virgo';if(v<=1022)return 'Libra';if(v<=1121)return 'Escorpio';return 'Sagitario'}
  function render(){
   const s=input.value;if(!valid(s)){$('fechaTexto').textContent='Selecciona una fecha válida.';return}
-  const dt=dateUTC(s),delta=Math.round((dt-anchor)/dayMS),[y,m,d]=s.split('-').map(Number);
+  const dt=dateUTC(s),[y,m,d]=s.split('-').map(Number);
   $('fechaTexto').textContent='Fecha seleccionada: '+fmt(dt);$('gregResultado').textContent=fmt(dt);
   $('zodiaco').textContent='Signo zodiacal occidental: '+zodiac(m,d);
-  const t=tzolkin(delta);$('tzResultado').textContent=t.n+' '+t.name;
+  const t=tzolkin(dt);$('tzResultado').textContent=t.n+' '+t.name;
   $('tzEstado').textContent='Nawal: '+t.name+' · '+t.meaning+'. Ciclo de 13 números y 20 nawales.';
   const c=synchronario(dt);
-  if(c.leap){$('lunasResultado').textContent='0.0 Hunab Ku';$('lunasEstado').textContent='Día intercalar gregoriano: no pertenece a una Luna ni recibe Kin. La secuencia sincronaria continúa el 1 de marzo.'}
+  if(c.leap){$('lunasResultado').textContent='0.0 Hunab Ku';$('lunasEstado').textContent='NS'+c.cycle+'.'+c.annulus+' · Día intercalar gregoriano: no pertenece a una Luna ni consume un Kin. La secuencia continúa el 1 de marzo.'}
   else if(c.invalid){$('lunasResultado').textContent='Fecha fuera de rango';$('lunasEstado').textContent='No se pudo resolver esta fecha dentro del año sincronario.'}
-  else if(c.outside){$('lunasResultado').textContent='Día Fuera del Tiempo';$('lunasEstado').textContent='NS1.'+c.annulus+' · 25 de julio · día especial fuera de las 13 lunas.'}
-  else{$('lunasResultado').textContent='NS1.'+c.annulus+'.'+c.luna+'.'+c.dia;
+  else if(c.outside){$('lunasResultado').textContent='Día Fuera del Tiempo';$('lunasEstado').textContent='NS'+c.cycle+'.'+c.annulus+'.0.0 · 25 de julio · Kin '+c.kin.k+': '+c.kin.seal+' '+c.kin.tone+' '+c.kin.color+'. Día especial fuera de las 13 lunas.'}
+  else{$('lunasResultado').textContent='NS'+c.cycle+'.'+c.annulus+'.'+c.luna+'.'+c.dia;
    $('lunasEstado').textContent='Anillo: '+c.ring+' · Luna '+c.luna+' '+moons[c.luna-1]+' · Día '+c.dia+' · Heptada '+c.heptada+' · Plasma '+c.plasma+'. Kin '+c.signature.k+': '+c.signature.seal+' '+c.signature.tone+' '+c.signature.color+'.'}
   history.replaceState(null,'','?fecha='+s);
  }
